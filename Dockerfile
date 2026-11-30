@@ -23,9 +23,11 @@ RUN mvn -B -q clean package -DskipTests \
 COPY docker/TrainingCredentials.java docker/
 RUN javac -d docker docker/TrainingCredentials.java
 
-FROM eclipse-temurin:25-jre
+# Pinned to the build that fixes Java4Shell (CVE-2026-114938). Raise it on
+# purpose rather than letting a floating tag decide.
+FROM eclipse-temurin:25.0.5.1_2-jre
 WORKDIR /app
-ENV JAVA_OPTS="-XX:MaxRAM=512m -Xms64m -Xmx300m -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
+ENV JAVA_OPTS="-XX:MaxRAM=512m -Xms64m -Xmx300m -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:-UseBASE64Intrinsics"
 COPY --from=build /app/extracted/ ./
 COPY --from=build /app/docker/TrainingCredentials.class /tmp/training/
 COPY docker/train.sh docker/start.sh ./
