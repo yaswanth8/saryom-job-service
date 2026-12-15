@@ -1,7 +1,7 @@
 package com.saryom.jobservice.support;
 
 import org.springframework.test.context.DynamicPropertyRegistry;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -38,7 +38,7 @@ public final class TestPostgres {
             adminPassword = System.getenv().getOrDefault("JOBS_TEST_PG_PASSWORD", "postgres");
         } else {
             @SuppressWarnings("resource") // lives for the JVM; Ryuk removes the container
-            PostgreSQLContainer<?> container = new PostgreSQLContainer<>("postgres:16-alpine");
+            PostgreSQLContainer container = new PostgreSQLContainer("postgres:16-alpine");
             container.start();
             URL = container.getJdbcUrl();
             adminUser = container.getUsername();

@@ -7,7 +7,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.0.10</version>
+    <version>4.2.0</version>
     <relativePath/>
   </parent>
 
@@ -19,23 +19,15 @@
 
   <properties>
     <java.version>25</java.version>
-    <!-- Matches the OpenTelemetry SDK (1.55) that Spring Boot 4.0.x manages. -->
-    <otel-instrumentation.version>2.21.0-alpha</otel-instrumentation.version>
-    <protobuf.version>4.32.0</protobuf.version>
-    <testcontainers.version>1.21.4</testcontainers.version>
-    <firebase-admin.version>9.4.3</firebase-admin.version>
-    <springdoc.version>3.0.3</springdoc.version>
+    <!-- Matches the OpenTelemetry SDK (1.68) that Spring Boot 4.2.x manages. -->
+    <otel-instrumentation.version>2.34.0-alpha</otel-instrumentation.version>
+    <protobuf.version>4.37.0</protobuf.version>
+    <firebase-admin.version>9.12.0</firebase-admin.version>
+    <springdoc.version>3.3.0</springdoc.version>
   </properties>
 
   <dependencyManagement>
     <dependencies>
-      <dependency>
-        <groupId>org.testcontainers</groupId>
-        <artifactId>testcontainers-bom</artifactId>
-        <version>${testcontainers.version}</version>
-        <type>pom</type>
-        <scope>import</scope>
-      </dependency>
       <!--
         The OTLP metrics exporter is built on protobuf 4, but firebase-admin pulls
         in protobuf 3 and Maven keeps the nearer one, which fails at start-up as
@@ -163,12 +155,12 @@
     -->
     <dependency>
       <groupId>org.testcontainers</groupId>
-      <artifactId>postgresql</artifactId>
+      <artifactId>testcontainers-postgresql</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>org.testcontainers</groupId>
-      <artifactId>junit-jupiter</artifactId>
+      <artifactId>testcontainers-junit-jupiter</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>

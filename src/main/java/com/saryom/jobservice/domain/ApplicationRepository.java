@@ -43,8 +43,10 @@ public interface ApplicationRepository extends JpaRepository<Application, UUID> 
                                       @Param("url") String url, @Param("name") String name,
                                       @Param("company") String company);
 
-    @Query("select a.status as status, count(a) as total from Application a "
-            + "where a.userId = :userId group by a.status")
+    @Query("""
+            select a.status as status, count(a) as total from Application a
+            where a.userId = :userId group by a.status
+            """)
     List<StatusCount> countByStatus(@Param("userId") String userId);
 
     interface StatusCount {
