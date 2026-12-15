@@ -221,15 +221,15 @@ public class RecruiterService {
         }
 
         UUID recruiterId = recruiter.getId();
-        var existing = sightings.findByRecruiterIdAndContributedByAndRoleKey(
-                recruiterId, uid, RecruiterSighting.roleKey(role));
-        if (existing.isPresent()) {
-            existing.get().seenAgain(seenOn);
-            sightings.save(existing.get());
-        } else {
-            sightings.save(new RecruiterSighting(UUID.randomUUID(), recruiterId, role, firm,
-                    Text.clean(location, 200), uid, seenOn, now));
-        }
+        RecruiterSighting sighting = sightings.findByRecruiterIdAndContributedByAndRoleKey(
+                        recruiterId, uid, RecruiterSighting.roleKey(role))
+                .map(seen -> {
+                    seen.seenAgain(seenOn);
+                    return seen;
+                })
+                .orElseGet(() -> new RecruiterSighting(UUID.randomUUID(), recruiterId, role, firm,
+                        Text.clean(location, 200), uid, seenOn, now));
+        sightings.save(sighting);
         return recruiter;
     }
 
