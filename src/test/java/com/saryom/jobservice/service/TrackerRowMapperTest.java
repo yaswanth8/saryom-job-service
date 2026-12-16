@@ -125,6 +125,34 @@ class TrackerRowMapperTest {
         assertThat(TrackerRowMapper.posting(row2x("Review", "ready", null, null)).fit()).isEqualTo(Fit.STRETCH);
     }
 
+    @Test
+    void theMatchScoreAndMissingSkillsComeAlong() {
+        var base = row2x("Review", "ready", null, null);
+        var row = withScore(base, 82, java.util.Arrays.asList("golang", " kafka ", "", null, "golang", "a,b"));
+
+        var d = TrackerRowMapper.details(row);
+
+        assertThat(d.matchScore()).isEqualTo(82);
+        assertThat(d.skillGaps()).isEqualTo("golang, kafka, a b");
+    }
+
+    @Test
+    void aScoreOutsideZeroToHundredIsDroppedNotClamped() {
+        var base = row2x("Review", "ready", null, null);
+        assertThat(TrackerRowMapper.details(withScore(base, 140, null)).matchScore()).isNull();
+        assertThat(TrackerRowMapper.details(withScore(base, -1, java.util.List.of())).skillGaps()).isNull();
+        // Rows from 2.x and 3.x uploads have neither.
+        assertThat(TrackerRowMapper.details(base).matchScore()).isNull();
+    }
+
+    private static TrackerRow withScore(TrackerRow r, Integer score, java.util.List<String> gaps) {
+        return new TrackerRow(r.id(), r.company(), r.vendor(), r.role(), r.where(), r.pay(), r.source(), r.link(),
+                r.notes(), r.workType(), r.type(), r.fit(), r.status(), r.stage(), r.contactName(),
+                r.contactTitle(), r.contactEmail(), r.contactPhone(), r.contactUrl(), r.foundAt(), r.appliedAt(),
+                r.followUpAt(), r.appliedBy(), r.userNote(), r.category(), r.desc(), r.postedAt(), r.via(),
+                r.easyApply(), r.applyUrl(), r.ats(), r.spons(), r.reviewReason(), r.contactNote(), score, gaps);
+    }
+
     @ParameterizedTest
     @CsvSource(delimiter = '|', nullValues = "null", value = {
             "Review  | ready        | READY",

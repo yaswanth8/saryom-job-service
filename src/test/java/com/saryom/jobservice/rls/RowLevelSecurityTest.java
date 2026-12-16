@@ -312,7 +312,7 @@ class RowLevelSecurityTest {
                   "reviewReason":"ready","fit":"Stretch","spons":"Verified","via":"apify","easyApply":true,
                   "applyUrl":"https://acme.example/apply","ats":"Workday","postedAt":"2026-11-12T08:30:00Z",
                   "desc":"We build payments software.","contactNote":"NA: no hiring team shown on the posting",
-                  "claudeCanApply":true}]}""";
+                  "claudeCanApply":true,"score":82,"gaps":["golang","kafka"]}]}""";
         mvc.perform(post("/api/jobs/import").header("Authorization", ALICE)
                         .contentType(MediaType.APPLICATION_JSON).content(first))
                 .andExpect(status().isOk())
@@ -332,7 +332,10 @@ class RowLevelSecurityTest {
                 .andExpect(jsonPath("$[0].ats").value("Workday"))
                 .andExpect(jsonPath("$[0].postedAt").value("2026-11-12T08:30:00Z"))
                 .andExpect(jsonPath("$[0].description").value("We build payments software."))
-                .andExpect(jsonPath("$[0].nextStep").value("QUEUED"));
+                .andExpect(jsonPath("$[0].nextStep").value("QUEUED"))
+                .andExpect(jsonPath("$[0].matchScore").value(82))
+                .andExpect(jsonPath("$[0].skillGaps[0]").value("golang"))
+                .andExpect(jsonPath("$[0].skillGaps[1]").value("kafka"));
 
         // Once the user applies, there is no next step to show.
         String id = com.jayway.jsonpath.JsonPath.read(mvc.perform(get("/api/jobs/applications")
