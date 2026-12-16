@@ -10,6 +10,7 @@ import com.saryom.jobservice.domain.WorkType;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 public record ApplicationResponse(
@@ -52,6 +53,10 @@ public record ApplicationResponse(
         String contactNote,
         /** What a saved job is waiting for; null once applied. */
         NextStep nextStep,
+        /** 0-100 match against the user's resume, from the job-search skill; null when not scored. */
+        Integer matchScore,
+        /** Skills the posting asks for that the resume lacks; empty when none or not scored. */
+        List<String> skillGaps,
         Instant createdAt,
         Instant updatedAt) {
 
@@ -68,6 +73,7 @@ public record ApplicationResponse(
                 due, a.getAppliedBy(), d.description(), d.postedAt(), d.easyApply(), d.applyUrl(), d.ats(),
                 d.sponsorship(), d.foundVia(), d.contactNote(),
                 a.getStatus() == ApplicationStatus.SAVED ? d.nextStep() : null,
+                d.matchScore(), d.skillGaps() == null ? List.of() : List.of(d.skillGaps().split(", ")),
                 a.getCreatedAt(), a.getUpdatedAt());
     }
 }

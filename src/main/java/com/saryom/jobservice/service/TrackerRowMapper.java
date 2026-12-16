@@ -75,8 +75,33 @@ final class TrackerRowMapper {
     static Details details(TrackerRow row) {
         return new Details(value(row.desc(), 4000), instant(row.postedAt()), row.easyApply(),
                 url(row.applyUrl()), ats(row.ats()), sponsorship(row.spons()), foundVia(row.via()),
-                value(row.contactNote(), 300), nextStep(row));
+                value(row.contactNote(), 300), nextStep(row), score(row.score()), gaps(row.gaps()));
     }
+
+    /** A 0-100 match score; anything outside that range is a bad value, not a clamp. */
+    static Integer score(Integer raw) {
+        return raw != null && raw >= 0 && raw <= 100 ? raw : null;
+    }
+
+    /**
+     * Missing skills as one line, the first {@value #MAX_GAPS} only: a card has
+     * room for a few, and a posting that misses on more than that is already
+     * told by its score.
+     */
+    static String gaps(java.util.List<String> raw) {
+        if (raw == null) {
+            return null;
+        }
+        String joined = raw.stream()
+                .map(g -> value(g == null ? null : g.replace(",", " "), 40))
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .limit(MAX_GAPS)
+                .collect(java.util.stream.Collectors.joining(", "));
+        return joined.isEmpty() ? null : joined;
+    }
+
+    private static final int MAX_GAPS = 8;
 
     static Contact contact(TrackerRow row) {
         String email = value(row.contactEmail(), 320);

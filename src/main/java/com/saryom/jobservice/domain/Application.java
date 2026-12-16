@@ -126,6 +126,13 @@ public class Application {
     @Column(name = "next_step")
     private NextStep nextStep;
 
+    @Column(name = "match_score")
+    private Integer matchScore;
+
+    /** Comma-separated; see {@link Details#skillGaps()}. */
+    @Column(name = "skill_gaps")
+    private String skillGaps;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -265,16 +272,22 @@ public class Application {
      * edit there leaves them as they were.
      */
     public record Details(String description, Instant postedAt, Boolean easyApply, String applyUrl, String ats,
-                          Sponsorship sponsorship, FoundVia foundVia, String contactNote, NextStep nextStep) {
+                          Sponsorship sponsorship, FoundVia foundVia, String contactNote, NextStep nextStep,
+                          /** 0-100 match against the candidate's resume, as the skill scored it. */
+                          Integer matchScore,
+                          /** Skills the posting wants that the resume lacks, comma-separated. */
+                          String skillGaps) {
 
-        public static final Details NONE = new Details(null, null, null, null, null, null, null, null, null);
+        public static final Details NONE = new Details(null, null, null, null, null, null, null, null, null,
+                null, null);
 
         /** These values, with any this upload left out kept from {@code before}. */
         public Details over(Details before) {
             return new Details(or(description, before.description), or(postedAt, before.postedAt),
                     or(easyApply, before.easyApply), or(applyUrl, before.applyUrl), or(ats, before.ats),
                     or(sponsorship, before.sponsorship), or(foundVia, before.foundVia),
-                    or(contactNote, before.contactNote), or(nextStep, before.nextStep));
+                    or(contactNote, before.contactNote), or(nextStep, before.nextStep),
+                    or(matchScore, before.matchScore), or(skillGaps, before.skillGaps));
         }
 
         private static <T> T or(T value, T fallback) {
@@ -284,7 +297,7 @@ public class Application {
 
     public Details details() {
         return new Details(description, postedAt, easyApply, applyUrl, ats, sponsorship, foundVia, contactNote,
-                nextStep);
+                nextStep, matchScore, skillGaps);
     }
 
     public void setDetails(Details details, Instant now) {
@@ -297,6 +310,8 @@ public class Application {
         this.foundVia = details.foundVia();
         this.contactNote = details.contactNote();
         this.nextStep = details.nextStep();
+        this.matchScore = details.matchScore();
+        this.skillGaps = details.skillGaps();
         this.updatedAt = now;
     }
 
