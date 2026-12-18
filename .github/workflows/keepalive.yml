@@ -2,11 +2,20 @@ name: Keep the database awake
 # Supabase pauses a free-plan project after about a week with too little
 # database activity, and a paused project has to be restored by hand in the
 # dashboard. Jobs would be down, with nothing in the service's own logs to say
-# why. One request a day that reads from the database is enough to prevent it.
+# why. One read from the database a day is enough to prevent it.
 #
-# The request goes to the public directory summary, so it needs no credentials,
-# and it also wakes the Render instance, which costs about 15 minutes of the
-# free plan's monthly hours each day.
+# The read goes straight to Supabase, not through the job service on Render.
+# On 2026-12-18 every Saryom backend on Render stopped answering (most likely
+# the workspace ran out of Free instance hours, which suspends every free
+# service until the 1st). Pinging through Render then fails, and the database
+# would have paused too. Going direct also saves the ~7 Render hours a month (15 minutes a day)
+# that waking the service each day cost.
+#
+# Needs the repository secret SUPABASE_DB_URL: the Session pooler connection
+# string from the Supabase dashboard (Connect > Session pooler), password
+# filled in. The direct db.<ref>.supabase.co host is IPv6-only, and GitHub's
+# runners cannot reach it. Until the secret exists, the job falls back to the
+# old request through Render.
 #
 # Not needed once the Supabase project is on a paid plan: delete this file then.
 on:
@@ -14,13 +23,25 @@ on:
     - cron: '17 11 * * *'
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Read the recruiter directory summary
+      - name: Read from the jobs database
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
-          # The instance may be asleep; give it time to start before giving up.
-          curl --fail --silent --show-error \
-               --retry 8 --retry-delay 20 --retry-all-errors --max-time 60 \
-               https://saryom-job-service.onrender.com/api/jobs/recruiters/summary
+          if [ -n "$SUPABASE_DB_URL" ]; then
+            command -v psql >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client; }
+            psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -tAc \
+              "select count(*) from jobs.recruiter" \
+              | sed 's/^/recruiters: /'
+          else
+            echo "::warning::SUPABASE_DB_URL is not set; pinging through the job service on Render instead."
+            # The instance may be asleep; give it time to start before giving up.
+            curl --fail --silent --show-error \
+                 --retry 8 --retry-delay 20 --retry-all-errors --max-time 60 \
+                 https://saryom-job-service.onrender.com/api/jobs/recruiters/summary
+          fi
