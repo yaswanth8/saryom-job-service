@@ -7,7 +7,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.2.0</version>
+    <version>4.2.1</version>
     <relativePath/>
   </parent>
 
@@ -21,7 +21,7 @@
     <java.version>25</java.version>
     <!-- Matches the OpenTelemetry SDK (1.68) that Spring Boot 4.2.x manages. -->
     <otel-instrumentation.version>2.34.0-alpha</otel-instrumentation.version>
-    <protobuf.version>4.37.0</protobuf.version>
+    <protobuf.version>4.37.1</protobuf.version>
     <firebase-admin.version>9.12.0</firebase-admin.version>
     <springdoc.version>3.3.0</springdoc.version>
   </properties>
