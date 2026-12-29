@@ -23,7 +23,8 @@
     <otel-instrumentation.version>2.34.0-alpha</otel-instrumentation.version>
     <protobuf.version>4.37.1</protobuf.version>
     <firebase-admin.version>9.12.0</firebase-admin.version>
-    <springdoc.version>3.3.0</springdoc.version>
+    <springdoc.version>3.3.1</springdoc.version>
+    <guava.version>33.8.0-jre</guava.version>
   </properties>
 
   <dependencyManagement>
@@ -43,6 +44,16 @@
         <groupId>com.google.protobuf</groupId>
         <artifactId>protobuf-java-util</artifactId>
         <version>${protobuf.version}</version>
+      </dependency>
+      <!--
+        Security fixes ahead of the libraries that bring these in: Guava
+        (firebase-admin) for CVE-2026-102554.
+        Remove a pin once its parent ships the same version or newer.
+      -->
+      <dependency>
+        <groupId>com.google.guava</groupId>
+        <artifactId>guava</artifactId>
+        <version>${guava.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
